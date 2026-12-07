@@ -1,0 +1,30 @@
+name: Check the list
+
+# Every change to the list, and every pull request, is checked the way the launcher reads it:
+# a block the launcher would drop, a heading it does not know, or a revision not raised.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check mods-catalogue.txt
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          set -euo pipefail
+          if git cat-file -e "${BASE}:mods-catalogue.txt" 2>/dev/null; then
+            git show "${BASE}:mods-catalogue.txt" > previous.txt
+            python3 tools/check.py mods-catalogue.txt previous.txt
+          else
+            python3 tools/check.py mods-catalogue.txt
+          fi
