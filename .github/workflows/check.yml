@@ -1,7 +1,8 @@
 name: Check the list
 
-# Every change to the list, and every pull request, is checked the way the launcher reads it:
-# a block the launcher would drop, a heading it does not know, or a revision not raised.
+# Every change to the list, and every pull request, is checked by the launcher's own code - the
+# same rules the launcher reads the list by, written once, in the launcher repository: a block it
+# would drop, a heading it does not know, a page of changes missing, a revision not raised.
 on:
   push:
     branches: [main]
@@ -17,14 +18,21 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          path: list
+      - uses: actions/checkout@v4
+        with:
+          repository: Alpakinator/civ5vp-installer
+          path: launcher
       - name: Check mods-catalogue.txt
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           set -euo pipefail
-          if git cat-file -e "${BASE}:mods-catalogue.txt" 2>/dev/null; then
-            git show "${BASE}:mods-catalogue.txt" > previous.txt
-            python3 tools/check.py mods-catalogue.txt previous.txt
-          else
-            python3 tools/check.py mods-catalogue.txt
+          previous=()
+          if git -C list cat-file -e "${BASE}:mods-catalogue.txt" 2>/dev/null; then
+            git -C list show "${BASE}:mods-catalogue.txt" > previous.txt
+            previous=("$PWD/previous.txt")
           fi
+          cd launcher
+          cargo run --quiet -p civ5vp-core --example check_catalogue -- \
+            "$GITHUB_WORKSPACE/list/mods-catalogue.txt" "${previous[@]}"

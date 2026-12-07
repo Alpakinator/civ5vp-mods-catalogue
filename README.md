@@ -10,8 +10,9 @@ launcher.
 1. Edit `mods-catalogue.txt` - on GitHub, the pencil button is enough. Its first lines say what
    each line of a mod means, and what a mod's download must be.
 2. **Raise `revision`** by one. A launcher keeps the list it has until the revision is higher.
-3. Commit, or open a pull request. **Check the list** runs on every change and says, line by line,
-   what a launcher would get wrong.
+3. Commit, or open a pull request. **Check the list** runs on every change: it reads the list
+   with the launcher's own code and says, mod by mod, what a launcher would get wrong. A red ✗
+   beside the commit means something is; its details say what.
 
 A mod is one block:
 
